@@ -7,6 +7,7 @@
 #include <WebServer.h>
 #include "config.h"
 
+//http://192.168.178.200/data?data1=2&data2=1
 
 #define SD_SPI_SCK_PIN  39
 #define SD_SPI_MISO_PIN 40
@@ -78,7 +79,7 @@ page 1 Retake A
 page 2 Retake B
 page 3 Retake C
 
-attack vs defense page:
+attack vs defense page:  sidePage
 
 page 0 = attack
 page 1 = defense
@@ -95,8 +96,9 @@ void setup() {
     
   wifiSetup();
   serverSetup();
-  drawHome();
+  
   sdSetup();
+  drawHome();
 
 
   
@@ -109,24 +111,25 @@ void wifiSetup(){
 
    WiFi.begin(ssid, password);
     while (WiFi.status() != WL_CONNECTED) {
+        drawNoWifi();
         delay(500); 
     }
     M5.Display.setTextSize(3);
     M5.Display.setCursor(0, 0);  
-    M5.Display.print("Connected");
+    drawWifi();
 
 }
 void sdSetup(){
 
   SPI.begin(SD_SPI_SCK_PIN, SD_SPI_MISO_PIN, SD_SPI_MOSI_PIN, SD_SPI_CS_PIN);
-  
+  M5.Display.setTextSize(3);  
     if (!SD.begin(SD_SPI_CS_PIN, SPI, 25000000)) {
     // Print a message if SD card initialization failed or if the SD card does not exist.
-    M5.Display.print("\n No SD card\n");
+    drawNoSdCard();
     while (1)
       ;
   } else {
-    M5.Display.print("\n SD card\n");
+    drawSdCard();
   }
 
 }
@@ -159,6 +162,7 @@ void handleUpdate(){
     if (newData1 != data1 || newData2 != data2) {
         data1 = newData1;
         data2 = newData2;
+        M5.Display.fillRect(120,10,300,180,TFT_WHITE);
         newPage = true;
     }
 
@@ -305,11 +309,11 @@ void drawMapAbyss(){ //map 1
 
   switch (subPage) {
             case 0:
-              M5.Display.fillRect(0,buttonY-buttonHeight/2,540,960,TFT_WHITE); 
-              drawButtonLayout(2); //A, B
+              M5.Display.fillRect(0,180,540,960,TFT_WHITE); 
+              drawButtonLayout(2); //A, B  //number of sites
               break;
             case 1: //A Site
-              M5.Display.fillRect(0,buttonY-buttonHeight/2,540,960,TFT_WHITE);
+              M5.Display.fillRect(0,180,540,960,TFT_WHITE);
               switch(sidePage){
 
                 case 0:
@@ -324,7 +328,7 @@ void drawMapAbyss(){ //map 1
               drawBackButton();
               break;
             case 2: //B Site
-            M5.Display.fillRect(0,buttonY-buttonHeight/2,540,960,TFT_WHITE); 
+            M5.Display.fillRect(0,180,540,960,TFT_WHITE); 
               switch(sidePage){
 
                 case 0:
@@ -340,7 +344,7 @@ void drawMapAbyss(){ //map 1
               drawBackButton();
               break;
               case 3: //C Site
-              M5.Display.fillRect(0,buttonY-buttonHeight/2,540,960,TFT_WHITE); 
+              M5.Display.fillRect(0,180,540,960,TFT_WHITE); 
               switch(sidePage){
 
                 case 0:
@@ -354,7 +358,7 @@ void drawMapAbyss(){ //map 1
               drawBackButton();
               break;
             case 4: //Mid
-            M5.Display.fillRect(0,buttonY-buttonHeight/2,540,960,TFT_WHITE); 
+            M5.Display.fillRect(0,180,540,960,TFT_WHITE); 
               switch(sidePage){
 
                 case 0:
@@ -369,7 +373,7 @@ void drawMapAbyss(){ //map 1
               drawBackButton();
               break;
             case 5: //Retake
-            M5.Display.fillRect(0,buttonY-buttonHeight/2,540,960,TFT_WHITE); 
+            M5.Display.fillRect(0,180,540,960,TFT_WHITE); 
              //TBD
 
              switch(retakePage){
@@ -380,12 +384,24 @@ void drawMapAbyss(){ //map 1
                 drawButtonLayout(2);
                 break;
 
-                case 1:
-                abyssRetakeA();
+                case 1: //A site
+                if(sidePage == 0){
+                  abyssPostplantA();
+                }
+                else if(sidePage == 1){
+                  abyssRetakeA();
+
+                }
                 break;
 
-                 case 2:
-                abyssRetakeB();
+                case 2:   //B site
+                  if(sidePage == 0){  //attack = post-plant
+                    abyssPostplantB();
+                  }
+                  else if(sidePage == 1){
+                    abyssRetakeB();  //def = retake
+
+                  }
                 break;
 
               }
@@ -399,7 +415,7 @@ void drawMapAbyss(){ //map 1
 
   M5.Display.setTextSize(7);
   M5.Display.setTextDatum(middle_center);          
-  M5.Display.drawString("Abyss", 270, 80);
+  M5.Display.drawString("Abyss", 270, 70);
 
 }
 
@@ -965,7 +981,7 @@ void goBack(){
   retakePage=0;
   retake = false;
   backButton = false;
-  M5.Display.fillRect(0,buttonY-buttonHeight/2,540,960,TFT_WHITE); 
+  M5.Display.fillRect(0,180,540,960,TFT_WHITE); 
 
 }
 
@@ -973,17 +989,34 @@ void drawHome(){
   M5.Display.setTextSize(7);
   M5.Display.fillRect(0,70,540,960,TFT_WHITE); 
   M5.Display.setTextDatum(middle_center);   
-  M5.Display.drawString("Toxic's", 270, 310);
-  M5.Display.drawString("Amazing", 270, 370);
+  M5.Display.drawString("Toxic's", 270, 210);
+  M5.Display.drawString("Amazing", 270, 270);
   //M5.Display.setTextSize(5);
-  M5.Display.drawString("Smoke Guide", 270, 430);
+  M5.Display.drawString("Smoke Guide", 270, 330);
   M5.Display.setTextSize(5);
-  M5.Display.drawString("play a match", 270, 580);
-  M5.Display.drawString("to start", 270, 620);
+   M5.Display.setEpdMode(epd_mode_t::epd_quality);         
+  M5.Display.drawPngFile(SD,"/catOmen.png",84,420);
+  M5.Display.setEpdMode(epd_mode_t::epd_fast);
+  //M5.Display.drawString("play a match", 270, 580);
+ // M5.Display.drawString("to start", 270, 620);
 }
 
 void drawWaiting(){
 
+}
+
+void drawSmokeImage(String name, int pos){
+  int coordinate = 0;
+  if(pos == 1){
+    coordinate = 180;
+  }
+   if(pos == 2){
+    coordinate = 510;
+  }
+  M5.Display.setTextDatum(middle_center);
+  M5.Display.setEpdMode(epd_mode_t::epd_quality);         
+  M5.Display.drawPngFile(SD,"/" + name + ".png",0,coordinate);
+  M5.Display.setEpdMode(epd_mode_t::epd_fast);
 }
 
 void drawButtonLayout(int n){
@@ -1001,11 +1034,57 @@ void drawButtonLayout(int n){
   if(retake == false){
     drawButton(270,cursor+1*buttonDist,buttonWidth,buttonHeight,"Mid");
     buttonsOnScreen++;
-    drawButton(270,cursor+2*buttonDist,buttonWidth,buttonHeight,"Retake");
-    buttonsOnScreen++;
+    if(sidePage == 0){ //attack -> post plant
+      drawButton(270,cursor+2*buttonDist,buttonWidth,buttonHeight,"Post-plant");
+      buttonsOnScreen++;
+    }
+    if(sidePage == 1){ //defense -> retake
+      drawButton(270,cursor+2*buttonDist,buttonWidth,buttonHeight,"Retake");
+      buttonsOnScreen++;
+    }
   }
 
 
+}
+
+void drawSdCard(){
+  M5.Display.fillRect(497, 15, 30, 27, TFT_BLACK);
+  M5.Display.fillRect(501, 42, 26, 14, TFT_BLACK);
+  M5.Display.fillRect(503, 42, 4, 12, TFT_WHITE);
+  M5.Display.fillRect(509, 42, 4, 12, TFT_WHITE);
+  M5.Display.fillRect(515, 42, 4, 12, TFT_WHITE);
+  M5.Display.fillRect(521, 42, 4, 12, TFT_WHITE);
+ 
+
+}
+
+void drawNoSdCard(){
+
+  M5.Display.fillRect(497, 15, 30, 27, TFT_DARKGRAY);
+  M5.Display.fillRect(501, 42, 26, 14, TFT_DARKGRAY);
+  M5.Display.fillRect(503, 42, 4, 12, TFT_WHITE);
+  M5.Display.fillRect(509, 42, 4, 12, TFT_WHITE);
+  M5.Display.fillRect(515, 42, 4, 12, TFT_WHITE);
+  M5.Display.fillRect(521, 42, 4, 12, TFT_WHITE);
+  M5.Display.fillRect(508, 20, 9, 3, TFT_WHITE);
+  M5.Display.fillRect(514, 23, 3, 5, TFT_WHITE);
+  M5.Display.fillRect(510, 28, 7, 3, TFT_WHITE);
+  M5.Display.fillRect(510, 31, 3, 2, TFT_WHITE);
+  M5.Display.fillRect(510, 35, 3, 3, TFT_WHITE);
+}
+
+void drawWifi(){
+  M5.Display.fillRect(478, 15, 9, 41, TFT_BLACK);
+  M5.Display.fillRect(466, 24, 9, 32, TFT_BLACK);
+  M5.Display.fillRect(454, 33, 9, 23, TFT_BLACK);
+  M5.Display.fillRect(442, 42, 9, 14, TFT_BLACK);
+}
+
+void drawNoWifi(){
+  M5.Display.fillRect(478, 15, 9, 41, TFT_DARKGRAY);
+  M5.Display.fillRect(466, 24, 9, 32, TFT_DARKGRAY);
+  M5.Display.fillRect(454, 33, 9, 23, TFT_DARKGRAY);
+  M5.Display.fillRect(442, 42, 9, 14, TFT_DARKGRAY);
 }
 
 void drawSide(){
@@ -1014,13 +1093,13 @@ void drawSide(){
     M5.Display.setTextSize(5);
     M5.Display.setTextDatum(middle_center);
     M5.Display.fillRect(0,110,540,60,TFT_WHITE);         
-    M5.Display.drawString("Attack", 270, 130);
+    M5.Display.drawString("Attack", 270, 125);
   }
   else if(sidePage == 1){
     M5.Display.setTextSize(5);
     M5.Display.setTextDatum(middle_center);    
     M5.Display.fillRect(0,110,540,60,TFT_WHITE);      
-    M5.Display.drawString("Defense", 270, 130);
+    M5.Display.drawString("Defense", 270, 125);
 
   }
   else{

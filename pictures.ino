@@ -1,50 +1,57 @@
 void abyssAttackA(){
-  M5.Display.setTextDatum(middle_center);
-  M5.Display.setEpdMode(epd_mode_t::epd_quality);         
-  M5.Display.drawPngFile(SD,"/test1.png",0,200);
-  M5.Display.drawPngFile(SD,"/test2.png",0,504);
-  M5.Display.setEpdMode(epd_mode_t::epd_fast);
+  drawSmokeImage("abyssAttackA1",1);
+  drawSmokeImage("abyssAttackA2",2);
     
 }
 
 void abyssDefenseA(){
-  M5.Display.setTextDatum(middle_center);          
-  M5.Display.drawString("A Defense", 270, 480);
+  drawSmokeImage("abyssDefenseA1",1);
     
 }
 
 void abyssAttackB(){
-  M5.Display.setTextDatum(middle_center);          
-  M5.Display.drawString("B Attack", 270, 480);
+  drawSmokeImage("abyssAttackB1",1);
+  drawSmokeImage("abyssAttackB2",2);
     
 }
 
 void abyssDefenseB(){
-  M5.Display.setTextDatum(middle_center);          
-  M5.Display.drawString("B Defense", 270, 480);
+ drawSmokeImage("abyssDefenseB1",1);
+ drawSmokeImage("abyssDefenseB2",2);
     
 }
 
 void abyssAttackMid(){
-  M5.Display.setTextDatum(middle_center);          
-  M5.Display.drawString("Mid Attack", 270, 480);
+ drawSmokeImage("abyssAttackMid1",1);
+  drawSmokeImage("abyssAttackMid2",2);
     
 }
 
 void abyssDefenseMid(){
-  M5.Display.setTextDatum(middle_center);          
-  M5.Display.drawString("Mid Defense", 270, 480);
+  drawSmokeImage("abyssDefenseMid1",1);
+  drawSmokeImage("abyssDefenseMid2",2);
     
 }
 
 void abyssRetakeA(){
-  M5.Display.setTextDatum(middle_center);          
-  M5.Display.drawString("Retake A", 270, 480);
+ drawSmokeImage("abyssDefenseRetakeA1",1);
     
 }
 
 void abyssRetakeB(){
-  M5.Display.setTextDatum(middle_center);          
-  M5.Display.drawString("Retake B", 270, 480);
+  drawSmokeImage("abyssDefenseRetakeB1",1);
     
 }
+
+void abyssPostplantA(){
+ drawSmokeImage("abyssAttackPostPlantA1",1);
+ drawSmokeImage("abyssAttackPostPlantA2",2);
+    
+}
+
+void abyssPostplantB(){
+  drawSmokeImage("abyssAttackPostPlantB1",1);
+  drawSmokeImage("abyssAttackPostPlantB2",2);
+    
+}
+
